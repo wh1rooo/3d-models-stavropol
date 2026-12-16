@@ -1,0 +1,694 @@
+Сегодня
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FORMA — 3D-печать и модели в Ставрополе | Bambu Lab P1S</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050506;
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f6;
+      --muted: rgba(244, 244, 246, 0.65);
+      --ui-alpha: 0.85;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+    body { background: var(--bg); overflow-x: hidden; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+    .ambient-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(210,225,255,0.12), transparent 45%),
+        radial-gradient(circle at 15% 70%, rgba(255,255,255,0.05), transparent 38%),
+        radial-gradient(circle at 85% 80%, rgba(180,205,255,0.06), transparent 40%);
+    }
+
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+      background: rgba(5, 5, 6, 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .logo { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 0.12em; text-decoration: none; color: #fff; }
+    .logo span { font-size: 11px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+    nav { display: flex; gap: 26px; }
+    nav a { color: rgba(255,255,255,0.78); text-decoration: none; font-size: 13.5px; transition: color .2s; }
+    nav a:hover { color: #fff; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .glass-control {
+      display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      background: var(--glass); border: 1px solid var(--border); font-size: 11.5px; color: var(--muted);
+    }
+    .glass-control input { width: 60px; accent-color: #cfd8e6; cursor: pointer; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 500;
+      text-decoration: none; cursor: pointer; transition: all .25s ease; border: 1px solid var(--border);
+    }
+    .btn-light { background: #f2f3f5; color: #08080a; border-color: transparent; font-weight: 600; }
+    .btn-light:hover { background: #fff; transform: translateY(-1px); }
+    .btn-dark { background: rgba(10,10,12,0.75); color: #fff; }
+    .btn-dark:hover { background: rgba(30,30,36,0.95); }
+
+    .hero {
+      position: relative; min-height: 100vh; padding: 96px 28px 64px;
+      display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; z-index: 1;
+    }
+    .hero-stage {
+      position: relative; flex: 1; display: flex; align-items: center; justify-content: center;
+      min-height: 70vh; width: 100%;
+    }
+
+    /* Чёрный текст FORMA со светлым контуром/свечением, чтобы был виден на тёмном фоне */
+    .hero-bg-title {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: 'Manrope', sans-serif; font-weight: 800;
+      font-size: clamp(84px, 22vw, 330px); letter-spacing: 0.04em; line-height: 0.85;
+      user-select: none; pointer-events: none;
+      color: #000000;
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.72);
+17:13
+text-shadow: 0 0 26px rgba(255, 255, 255, 0.45), 0 0 70px rgba(255, 255, 255, 0.22);
+      opacity: 0.96; z-index: 3;
+    }
+
+    #three-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; cursor: grab; display: block;
+    }
+
+    /* CSS-фолбэк, если CDN Three.js недоступен */
+    .fallback-printer {
+      display: none; position: absolute; z-index: 2; width: 210px; height: 250px;
+      animation: spinFallback 9s linear infinite;
+    }
+    .fallback-printer .box {
+      width: 100%; height: 100%; border-radius: 18px;
+      background: linear-gradient(145deg, #ffffff, #cfd5df);
+      border: 6px solid #e4e8ef;
+      box-shadow: 0 0 60px rgba(255,255,255,0.3), inset 0 0 0 12px #14161b;
+      position: relative;
+    }
+    .fallback-printer .box::after {
+      content: ""; position: absolute; inset: 24px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.45), rgba(160,185,225,0.18));
+      border: 2px solid rgba(255,255,255,0.5); border-radius: 8px;
+    }
+    @keyframes spinFallback {
+      0% { transform: perspective(700px) rotateY(-18deg) translateY(0); }
+      50% { transform: perspective(700px) rotateY(18deg) translateY(-8px); }
+      100% { transform: perspective(700px) rotateY(-18deg) translateY(0); }
+    }
+
+    .hero-overlay-left { position: absolute; left: 0; bottom: 24px; z-index: 6; max-width: 340px; }
+    .hero-overlay-right {
+      position: absolute; right: 0; bottom: 24px; z-index: 6;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 12px; max-width: 310px; text-align: right;
+    }
+    .micro-label { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+    .hero-title { font-family: 'Manrope', sans-serif; font-size: clamp(24px, 2.6vw, 34px); font-weight: 600; line-height: 1.08; margin-bottom: 8px; }
+    .hero-desc { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+    .hero-cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .scroll-hint {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 6; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(255,255,255,0.45); white-space: nowrap;
+    }
+
+    section { position: relative; z-index: 2; padding: 90px 28px; max-width: 1400px; margin: 0 auto; }
+    .section-header { margin-bottom: 40px; }
+    .section-title { font-family: 'Manrope', sans-serif; font-size: clamp(30px, 4vw, 54px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.06; margin-top: 6px; }
+    .glass-panel {
+      background: var(--glass); border: 1px solid var(--border);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-radius: 20px; opacity: var(--ui-alpha);
+    }
+
+    .formats-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center; }
+    .format-list { display: flex; flex-direction: column; gap: 12px; }
+    .format-item {
+      padding: 20px 22px; border-radius: 18px; border: 1px solid transparent;
+      cursor: pointer; transition: all .3s ease; display: flex; flex-direction: column; gap: 6px;
+    }
+    .format-item:hover { background: rgba(255,255,255,0.03); }
+    .format-item.active { background: var(--glass); border-color: var(--border); backdrop-filter: blur(14px); }
+    .format-item h3 { font-family: 'Manrope', sans-serif; font-size: 21px; font-weight: 500; color: rgba(255,255,255,0.8); }
+    .format-item.active h3 { color: #fff; }
+    .format-item p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .format-preview { position: relative; min-height: 380px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+    .printer-badge-card {
+      align-self: flex-end; padding: 9px 14px; border-radius: 12px; background: rgba(255,255,255,0.08);
+17:13
+border: 1px solid var(--border); font-size: 12px; display: flex; align-items: center; gap: 8px;
+    }
+    .dot-live { width: 8px; height: 8px; border-radius: 50%; background: #a6ffcb; box-shadow: 0 0 12px #a6ffcb; }
+    .preview-visual .big-word { font-family: 'Manrope', sans-serif; font-size: clamp(26px, 3.4vw, 44px); font-weight: 700; margin: 6px 0 8px; }
+    .preview-visual p { color: var(--muted); font-size: 14px; max-width: 360px; }
+
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+    .specs-list { margin-top: 24px; }
+    .spec-row {
+      display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: baseline;
+      padding: 24px 0; border-bottom: 1px solid rgba(255,255,255,0.09);
+    }
+    .spec-num { font-family: 'Manrope', sans-serif; font-size: clamp(32px, 3.8vw, 50px); font-weight: 500; color: #fff; }
+    .spec-num small { font-size: 14px; color: var(--muted); margin-left: 4px; }
+    .spec-info h4 { font-size: 15px; margin-bottom: 4px; }
+    .spec-info p { font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .specs-card { padding: 26px; display: flex; flex-direction: column; gap: 16px; }
+    .layer-bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; position: relative; }
+    .layer-bar::after {
+      content: ""; position: absolute; inset: 0; width: 72%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.25), #fff);
+      animation: printProgress 3.5s infinite alternate ease-in-out;
+    }
+    @keyframes printProgress { 0% { width: 40%; } 100% { width: 94%; } }
+
+    .where-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 36px; flex-wrap: wrap; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .place-card {
+      padding: 26px; min-height: 220px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform .3s ease, border-color .3s ease;
+    }
+    .place-card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.28); }
+    .place-card .num { font-size: 12px; color: var(--muted); }
+    .place-card h3 { font-family: 'Manrope', sans-serif; font-size: 21px; margin: 14px 0 8px; }
+    .place-card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+    .place-card .footer-note {
+      margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px; display: flex; justify-content: space-between;
+    }
+
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    footer {
+      position: relative; z-index: 2; max-width: 1400px; margin: 0 auto; padding: 32px 28px 50px;
+      border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between;
+      flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      header { padding: 12px 16px; }
+      nav { display: none; }
+      .glass-control { display: none; }
+      .hero { padding: 84px 16px 56px; }
+      .hero-stage { min-height: 62vh; flex-direction: column; justify-content: center; }
+      .hero-bg-title { font-size: clamp(64px, 24vw, 150px); }
+      .hero-overlay-left, .hero-overlay-right {
+        position: static; max-width: 100%; text-align: left; align-items: flex-start;
+        margin-top: 14px; width: 100%;
+      }
+      .formats-grid, .specs-grid, .cards-3 { grid-template-columns: 1fr; }
+      section { padding: 64px 16px; }
+      .spec-row { grid-template-columns: 100px 1fr; gap: 12px; }
+      .scroll-hint { bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"></div>
+
+  <header>
+    <a href="#" class="logo">FORMA <span>STAVROPOL</span></a>
+    <nav>
+      <a href="#formats">Форматы</a>
+      <a href="#specs">Технологии</a>
+17:13
+<a href="#where">Где забрать</a>
+    </nav>
+    <div class="header-actions">
+      <div class="glass-control">
+        <span>Стекло</span>
+        <input id="alpha-slider" type="range" min="0.35" max="1" step="0.05" value="0.85" />
+      </div>
+      <a href="#where" class="btn btn-light">Заказать печать</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-stage">
+      <div class="hero-bg-title" id="bg-title">FORMA</div>
+      <canvas id="three-canvas"></canvas>
+      <div class="fallback-printer" id="fallback-printer">
+        <div class="box"></div>
+      </div>
+
+      <div class="hero-overlay-left">
+        <span class="micro-label">[01] — 3D-модели в Ставрополе</span>
+        <h1 class="hero-title">3D-печать без компромиссов</h1>
+        <p class="hero-desc">
+          Точные модели и прототипы на Bambu Lab P1S. Чистая поверхность, инженерные пластики и быстрый заказ в Ставрополе.
+        </p>
+      </div>
+
+      <div class="hero-overlay-right">
+        <p class="hero-desc">
+          Скорость до 500 мм/с. Закрытая термокамера P1S и контроль каждого слоя.
+        </p>
+        <div class="hero-cta-row">
+          <a href="#formats" class="btn btn-light">Выбрать формат →</a>
+          <a href="#where" class="btn btn-dark">Где забрать</a>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">Крутите и листайте вниз</div>
+  </section>
+
+  <section id="formats" class="reveal">
+    <div class="section-header">
+      <span class="micro-label">[02] — ФОРМАТЫ</span>
+      <h2 class="section-title">Три формата работы</h2>
+    </div>
+    <div class="formats-grid">
+      <div class="format-list">
+        <div class="format-item active" data-title="Готовая печать" data-desc="Загружайте STL / 3MF / OBJ — подготовим G-code и напечатаем на Bambu Lab P1S в Ставрополе.">
+          <h3>Готовая 3D-печать</h3>
+          <p>PLA, PETG, ABS/ASA и композиты. Чистая постобработка кромок.</p>
+        </div>
+        <div class="format-item" data-title="3D-моделирование" data-desc="Разработаем CAD-модель с нуля по вашим эскизам, чертежам или фото.">
+          <h3>Индивидуальные модели</h3>
+          <p>Прототипы, корпуса, шестерни, крепления и детали под замену.</p>
+        </div>
+        <div class="format-item" data-title="Серийные тиражи" data-desc="Печать небольшими партиями с контролем допусков и единым качеством слоя.">
+          <h3>Мелкосерийное производство</h3>
+          <p>До 16 цветов и поддержка инженерных пластиков для бизнеса.</p>
+        </div>
+      </div>
+
+      <div class="format-preview glass-panel">
+        <div class="printer-badge-card">
+          <span class="dot-live"></span>
+          <span>Bambu Lab P1S · Готов к печати</span>
+        </div>
+        <div class="preview-visual">
+          <span class="micro-label">Активный режим</span>
+          <div class="big-word" id="preview-title">Готовая печать</div>
+          <p id="preview-desc">Загружайте STL / 3MF / OBJ — подготовим G-code и напечатаем на Bambu Lab P1S в Ставрополе.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="specs" class="reveal">
+    <span class="micro-label">[03] — ТЕХНОЛОГИИ</span>
+    <div class="specs-grid">
+      <div>
+        <h2 class="section-title">Точность без<br>лишнего</h2>
+        <div class="specs-list">
+          <div class="spec-row">
+            <div class="spec-num">0.08<small>мм</small></div>
+            <div class="spec-info">
+              <h4>Толщина слоя</h4>
+              <p>Минимальные ступеньки и гладкие стенки даже на мелких деталях.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-num">500<small>мм/с</small></div>
+            <div class="spec-info">
+              <h4>Скорость CoreXY</h4>
+              <p>Печать срочных моделей в день обращения без потери прочности.</p>
+            </div>
+          </div>
+          <div class="spec-row">
+            <div class="spec-num">256³<small>мм</small></div>
+17:13
+<div class="spec-info">
+              <h4>Область построения</h4>
+              <p>Закрытая термокамера P1S позволяет печатать ABS/ASA и крупные сборки.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="specs-card glass-panel">
+        <span class="micro-label">P1S Chamber Status</span>
+        <h3 style="font-family: 'Manrope', sans-serif; font-size: 23px;">Активная печать слоя</h3>
+        <div class="layer-bar"></div>
+        <p style="font-size: 13.5px; color: var(--muted); line-height: 1.55;">
+          Температура сопла: 220°C · Стол: 65°C · Камера закрыта. Прозрачная передняя дверца позволяет контролировать каждый слой.
+        </p>
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:rgba(255,255,255,0.7);">
+          <span>Материал: PLA Matte White</span>
+          <span>Ставрополь</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="where" class="reveal">
+    <div class="where-header">
+      <div>
+        <span class="micro-label">[04] — ГДЕ ЗАБРАТЬ</span>
+        <h2 class="section-title">Где заказать FORMA</h2>
+      </div>
+      <p style="color: var(--muted); font-size: 13.5px; max-width: 280px; text-align: right;">
+        Онлайн-заказ, самовывоз в Ставрополе или доставка по городу и всей России.
+      </p>
+    </div>
+    <div class="cards-3">
+      <div class="place-card glass-panel">
+        <div>
+          <span class="num">01</span>
+          <h3>Онлайн-заказ</h3>
+          <p>Отправьте свою 3D-модель или опишите задачу — рассчитаем стоимость и сроки за 15 минут.</p>
+        </div>
+        <div class="footer-note"><span>STL / STEP / 3MF</span><span>→</span></div>
+      </div>
+      <div class="place-card glass-panel">
+        <div>
+          <span class="num">02</span>
+          <h3>Самовывоз в Ставрополе</h3>
+          <p>Заберите готовую модель в центре города по предварительной договоренности.</p>
+        </div>
+        <div class="footer-note"><span>Ставрополь, центр</span><span>→</span></div>
+      </div>
+      <div class="place-card glass-panel">
+        <div>
+          <span class="num">03</span>
+          <h3>Доставка по городу и РФ</h3>
+          <p>Курьер по Ставрополю в день готовности или отправка СДЭК в любой регион.</p>
+        </div>
+        <div class="footer-note"><span>1–2 часа по городу</span><span>→</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div>© 2026 FORMA — 3D-модели и печать в Ставрополе. Bambu Lab P1S.</div>
+    <div>Монохромный 3D-лендинг</div>
+  </footer>
+
+  <!-- Классический Three.js без importmap, чтобы работал на телефонах и GitHub Pages -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script>
+    const canvas = document.getElementById('three-canvas');
+    const fallback = document.getElementById('fallback-printer');
+
+    if (typeof THREE === 'undefined') {
+      canvas.style.display = 'none';
+      fallback.style.display = 'block';
+    } else {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.set(0, 0.25, 8.6);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+      keyLight.position.set(4, 6, 6);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xb8d4ff, 1.4);
+      rimLight.position.set(-5, 3, -4);
+      scene.add(rimLight);
+      const bottomLight = new THREE.PointLight(0xffffff, 1.2, 12);
+      bottomLight.position.set(0, -2.4, 2.5);
+      scene.add(bottomLight);
+
+      const printerGroup = new THREE.Group();
+      scene.add(printerGroup);
+17:13
+const whiteShell = new THREE.MeshStandardMaterial({ color: 0xf2f4f8, roughness: 0.28, metalness: 0.08 });
+      const lightGrey = new THREE.MeshStandardMaterial({ color: 0xd4d8df, roughness: 0.35, metalness: 0.2 });
+      const darkInner = new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.7, metalness: 0.2 });
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: 0x1b2028, roughness: 0.1, metalness: 0.1, transparent: true, opacity: 0.38
+      });
+      const silverMetal = new THREE.MeshStandardMaterial({ color: 0xc9cfd8, roughness: 0.22, metalness: 0.85 });
+
+      const W = 2.15, H = 2.45, D = 2.15, t = 0.14;
+
+      // Внутренняя тёмная камера
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(W - t * 1.8, H - t * 1.8, D - t * 1.8), darkInner);
+      printerGroup.add(inner);
+
+      // Белые стенки
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(W, H, t), whiteShell);
+      backWall.position.z = -D / 2 + t / 2;
+      printerGroup.add(backWall);
+
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), whiteShell);
+      leftWall.position.x = -W / 2 + t / 2;
+      printerGroup.add(leftWall);
+
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(t, H, D), whiteShell);
+      rightWall.position.x = W / 2 - t / 2;
+      printerGroup.add(rightWall);
+
+      const bottomBase = new THREE.Mesh(new THREE.BoxGeometry(W, t * 1.25, D), whiteShell);
+      bottomBase.position.y = -H / 2 + (t * 1.25) / 2;
+      printerGroup.add(bottomBase);
+
+      // Верхняя рамка + стекло
+      const topFrameH = 0.09, topY = H / 2 - topFrameH / 2;
+      const topBack = new THREE.Mesh(new THREE.BoxGeometry(W, topFrameH, 0.24), whiteShell);
+      topBack.position.set(0, topY, -D / 2 + 0.12);
+      printerGroup.add(topBack);
+
+      const topFront = new THREE.Mesh(new THREE.BoxGeometry(W, topFrameH, 0.24), whiteShell);
+      topFront.position.set(0, topY, D / 2 - 0.12);
+      printerGroup.add(topFront);
+
+      const topLeft = new THREE.Mesh(new THREE.BoxGeometry(0.24, topFrameH, D), whiteShell);
+      topLeft.position.set(-W / 2 + 0.12, topY, 0);
+      printerGroup.add(topLeft);
+
+      const topRight = new THREE.Mesh(new THREE.BoxGeometry(0.24, topFrameH, D), whiteShell);
+      topRight.position.set(W / 2 - 0.12, topY, 0);
+      printerGroup.add(topRight);
+
+      const topGlass = new THREE.Mesh(new THREE.BoxGeometry(W - 0.44, 0.04, D - 0.44), glassMat);
+      topGlass.position.y = H / 2 - 0.02;
+      printerGroup.add(topGlass);
+
+      // Передняя рамка + дверца
+      const fw = 0.16;
+      const frontLeft = new THREE.Mesh(new THREE.BoxGeometry(fw, H, t), whiteShell);
+      frontLeft.position.set(-W / 2 + fw / 2, 0, D / 2 - t / 2);
+      printerGroup.add(frontLeft);
+
+      const frontRight = new THREE.Mesh(new THREE.BoxGeometry(fw, H, t), whiteShell);
+      frontRight.position.set(W / 2 - fw / 2, 0, D / 2 - t / 2);
+      printerGroup.add(frontRight);
+
+      const frontTop = new THREE.Mesh(new THREE.BoxGeometry(W, 0.2, t), whiteShell);
+      frontTop.position.set(0, H / 2 - 0.1, D / 2 - t / 2);
+      printerGroup.add(frontTop);
+
+      const frontBottom = new THREE.Mesh(new THREE.BoxGeometry(W, 0.18, t), whiteShell);
+      frontBottom.position.set(0, -H / 2 + 0.09, D / 2 - t / 2);
+      printerGroup.add(frontBottom);
+
+      const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(W - fw * 2 + 0.04, H - 0.38, 0.045), glassMat);
+      frontGlass.position.set(0, 0, D / 2 - 0.045);
+      printerGroup.add(frontGlass);
+
+      const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.52, 0.12), silverMetal);
+      doorHandle.position.set(W / 2 - 0.22, -0.05, D / 2 + 0.02);
+      printerGroup.add(doorHandle);
+
+      // Стол, деталь, подсветка
+      const printBed = new THREE.Mesh(
+        new THREE.BoxGeometry(1.42, 0.05, 1.42),
+        new THREE.MeshStandardMaterial({ color: 0x3a352e, roughness: 0.45, metalness: 0.65 })
+      );
+      printBed.position.set(0, -0.62, 0);
+17:13
+printerGroup.add(printBed);
+
+      const printedPart = new THREE.Group();
+      printedPart.position.set(0, -0.58, 0);
+      printerGroup.add(printedPart);
+      const partMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
+      for (let i = 0; i < 14; i++) {
+        const r = 0.28 + Math.sin(i * 0.45) * 0.08;
+        const layer = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.035, 6), partMat);
+        layer.position.y = i * 0.04;
+        layer.rotation.y = i * 0.12;
+        printedPart.add(layer);
+      }
+
+      const ledBar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.03, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      ledBar.position.set(0, H / 2 - 0.2, 0.5);
+      printerGroup.add(ledBar);
+
+      const chamberLight = new THREE.PointLight(0xeef5ff, 1.8, 4.5);
+      chamberLight.position.set(0, 0.55, 0.35);
+      printerGroup.add(chamberLight);
+
+      // Каретка с соплом
+      const gantry = new THREE.Group();
+      gantry.position.set(0, 0.2, 0);
+      printerGroup.add(gantry);
+
+      const xRod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.65, 12), silverMetal);
+      xRod.rotation.z = Math.PI / 2;
+      gantry.add(xRod);
+
+      const toolhead = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), lightGrey);
+      toolhead.position.set(0.25, 0.02, 0.1);
+      gantry.add(toolhead);
+
+      const nozzle = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.09, 12), silverMetal);
+      nozzle.position.set(0.25, -0.15, 0.1);
+      gantry.add(nozzle);
+
+      // Экранчик
+      const screenBack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.12, 0.04), darkInner);
+      screenBack.position.set(W / 2 - 0.36, H / 2 - 0.09, D / 2 + 0.01);
+      screenBack.rotation.x = -0.35;
+      printerGroup.add(screenBack);
+
+      const screenGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.065), new THREE.MeshBasicMaterial({ color: 0xa9c7ff }));
+      screenGlow.position.set(W / 2 - 0.36, H / 2 - 0.086, D / 2 + 0.032);
+      screenGlow.rotation.x = -0.35;
+      printerGroup.add(screenGlow);
+
+      // Катушка филамента сверху
+      const spoolGroup = new THREE.Group();
+      spoolGroup.position.set(-0.35, H / 2 + 0.34, -0.35);
+      spoolGroup.rotation.z = 0.15;
+      printerGroup.add(spoolGroup);
+
+      const spoolSideGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.045, 24);
+      const spoolLeft = new THREE.Mesh(spoolSideGeo, whiteShell);
+      spoolLeft.rotation.z = Math.PI / 2;
+      spoolLeft.position.x = -0.17;
+      spoolGroup.add(spoolLeft);
+
+      const spoolRight = new THREE.Mesh(spoolSideGeo, whiteShell);
+      spoolRight.rotation.z = Math.PI / 2;
+      spoolRight.position.x = 0.17;
+      spoolGroup.add(spoolRight);
+
+      const filamentRoll = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.34, 0.29, 24),
+        new THREE.MeshStandardMaterial({ color: 0xeef0f4, roughness: 0.35 })
+      );
+      filamentRoll.rotation.z = Math.PI / 2;
+      spoolGroup.add(filamentRoll);
+
+      // Ножки
+      const footGeo = new THREE.CylinderGeometry(0.09, 0.11, 0.12, 12);
+      const footMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1e, roughness: 0.7 });
+      [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].forEach(([fx, fz]) => {
+        const foot = new THREE.Mesh(footGeo, footMat);
+        foot.position.set(fx, -H / 2 - 0.05, fz);
+        printerGroup.add(foot);
+      });
+
+      // Парящие 3D-детали вокруг
+      const floaters = [];
+      const floaterGeos = [
+        new THREE.BoxGeometry(0.28, 0.28, 0.28),
+        new THREE.IcosahedronGeometry(0.17, 0),
+        new THREE.TorusGeometry(0.16, 0.05, 10, 20),
+        new THREE.BoxGeometry(0.22, 0.34, 0.16)
+      ];
+      const floaterPos = [
+        [-2.1, 0.85, 0.4], [2.15, 0.65, -0.2], [-1.85, -0.95, -0.5], [1.9, -0.8, 0.6],
+        [-1.4, 1.4, -0.8], [1.6, 1.2, 0.8], [0.25, -1.4, 0.9], [-0.6, 1.5, 1.0]
+      ];
+      floaterPos.forEach((pos, i) => {
+        const mesh = new THREE.Mesh(
+17:13
+floaterGeos[i % floaterGeos.length],
+          new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf4f6fa : 0xb8c2d1, roughness: 0.25, metalness: 0.25 })
+        );
+        mesh.position.set(pos[0], pos[1], pos[2]);
+        mesh.userData = { base: new THREE.Vector3(pos[0], pos[1], pos[2]), phase: i * 1.1 };
+        scene.add(mesh);
+        floaters.push(mesh);
+      });
+
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      function resize() {
+        const parent = canvas.parentElement;
+        const w = parent.clientWidth || window.innerWidth;
+        const h = parent.clientHeight || window.innerHeight * 0.7;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        printerGroup.rotation.y = t * 0.45 + mouseX * 0.35;
+        printerGroup.rotation.x = Math.sin(t * 0.5) * 0.05 + mouseY * 0.12;
+        printerGroup.position.y = Math.sin(t * 1.2) * 0.06;
+
+        toolhead.position.x = Math.sin(t * 2.4) * 0.42;
+        toolhead.position.z = Math.cos(t * 1.8) * 0.32;
+        nozzle.position.x = toolhead.position.x;
+        nozzle.position.z = toolhead.position.z;
+        gantry.position.y = -0.1 + Math.sin(t * 1.2) * 0.14;
+        printedPart.scale.y = 0.85 + Math.sin(t * 1.2) * 0.08;
+
+        floaters.forEach((m) => {
+          const d = m.userData;
+          m.position.y = d.base.y + Math.sin(t * 1.3 + d.phase) * 0.18;
+          m.position.x = d.base.x + Math.cos(t * 0.8 + d.phase) * 0.08;
+          m.rotation.x = t * 0.35 + d.phase;
+          m.rotation.y = t * 0.45 + d.phase;
+        });
+
+        const bgTitle = document.getElementById('bg-title');
+        if (bgTitle) {
+          bgTitle.style.transform = 'translate3d(' + (mouseX * -12) + 'px,' + (10 + mouseY * -8) + 'px,0) scale(1.02)';
+        }
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    // Ползунок прозрачности стеклянных панелей
+    const alphaSlider = document.getElementById('alpha-slider');
+    if (alphaSlider) {
+      alphaSlider.addEventListener('input', (e) => {
+        document.documentElement.style.setProperty('--ui-alpha', e.target.value);
+      });
+    }
+
+    // Переключение форматов
+    const formatItems = document.querySelectorAll('.format-item');
+    const previewTitle = document.getElementById('preview-title');
+    const previewDesc = document.getElementById('preview-desc');
+    formatItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        formatItems.forEach((i) => i.classList.remove('active'));
+        item.classList.add('active');
+        previewTitle.textContent = item.dataset.title;
+        previewDesc.textContent = item.dataset.desc;
+      });
+    });
+
+    // Появление секций при скролле
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
