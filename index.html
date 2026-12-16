@@ -20,21 +20,8 @@
 
   <section class="hero">
     <div class="hero-bg-title">FORMA</div>
-    <div class="scene" id="scene">
-      <div class="printer-3d" id="printer3d">
-        <div class="spool"></div>
-        <div class="face front"></div>
-        <div class="face back"></div>
-        <div class="face left"></div>
-        <div class="face right"></div>
-        <div class="face top"></div>
-        <div class="face bottom"></div>
-      </div>
-      <div class="cube c1"></div>
-      <div class="cube c2"></div>
-      <div class="cube c3"></div>
-    </div>
 
+    <!-- Текст теперь выше, а принтер стартует под ним -->
     <div class="hero-copy">
       <span class="micro">[01] — 3D-модели в Ставрополе</span>
       <h1>3D-печать без компромиссов</h1>
@@ -45,6 +32,22 @@
       </div>
     </div>
   </section>
+
+  <!-- Фиксированная сцена с принтером: остаётся на экране при скролле -->
+  <div class="scene" id="scene">
+    <div class="printer-3d" id="printer3d">
+      <div class="spool"></div>
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face left"></div>
+      <div class="face right"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+    <div class="cube c1"></div>
+    <div class="cube c2"></div>
+    <div class="cube c3"></div>
+  </div>
 
   <section id="formats">
     <span class="micro">[02] — ФОРМАТЫ</span>
@@ -87,11 +90,12 @@
         </div>
         <div class="spec-row">
           <div class="spec-num">256³<small style="font-size:13px;color:var(--muted)">мм</small></div>
-          <div class="spec-info"><h4>Область построения</h4><p>Закрытая термокамера P1S позволяет печатать ABS/ASA и крупные сборки.</p></div>
+19:46
+Новые сообщения
+<div class="spec-info"><h4>Область построения</h4><p>Закрытая термокамера P1S позволяет печатать ABS/ASA и крупные сборки.</p></div>
         </div>
       </div>
-19:19
-<div class="glass">
+      <div class="glass">
         <span class="micro">P1S Chamber Status</span>
         <h3 style="font-size:22px; margin:10px 0 14px;">Активная печать слоя</h3>
         <p style="font-size:13.5px; color:var(--muted); line-height:1.55;">Температура сопла: 220°C · Стол: 65°C · Камера закрыта. Прозрачная дверца позволяет контролировать каждый слой.</p>
@@ -125,24 +129,21 @@
       });
     });
 
-    // Принтер: сначала по центру, при скролле вниз уезжает вправо и докручивается
+    // Принтер закреплён на экране (position: fixed):
+    // при скролле вниз плавно уезжает вправо и докручивается
     const scene = document.getElementById('scene');
     const printer = document.getElementById('printer3d');
 
     function updateOnScroll() {
       const scrollY = window.scrollY || window.pageYOffset || 0;
       const vh = window.innerHeight || 800;
-      const progress = Math.min(scrollY / (vh * 0.6), 1); // 0 -> 1 при прокрутке вниз
+      const progress = Math.min(scrollY / (vh * 0.65), 1);
 
-      const maxMoveX = Math.min(window.innerWidth * 0.36, 420);
+      const maxMoveX = Math.min(window.innerWidth * 0.34, 440);
       const moveX = progress * maxMoveX;
 
-      // Держим принтер в пределах первого экрана, пока он уезжает вправо
-      const stayY = scrollY * 0.35;
-
-      scene.style.transform = `translate(${moveX}px, ${-stayY}px)`;
-      printer.style.animation = 'none'; // отключаем автоповорот при скролле
-      printer.style.transform = `rotateY(${-22 + progress * 180}deg) rotateX(6deg) translateY(-6px)`;
+      scene.style.transform = `translateX(${moveX}px)`;
+      printer.style.transform = `rotateY(${-20 + progress * 170}deg) rotateX(6deg) translateY(-6px)`;
     }
 
     window.addEventListener('scroll', updateOnScroll, { passive: true });
