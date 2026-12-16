@@ -20,8 +20,8 @@
 
   <section class="hero">
     <div class="hero-bg-title">FORMA</div>
-    <div class="scene">
-      <div class="printer-3d">
+    <div class="scene" id="scene">
+      <div class="printer-3d" id="printer3d">
         <div class="spool"></div>
         <div class="face front"></div>
         <div class="face back"></div>
@@ -90,9 +90,9 @@
           <div class="spec-info"><h4>Область построения</h4><p>Закрытая термокамера P1S позволяет печатать ABS/ASA и крупные сборки.</p></div>
         </div>
       </div>
-      <div class="glass">
-18:59
-<span class="micro">P1S Chamber Status</span>
+19:19
+<div class="glass">
+        <span class="micro">P1S Chamber Status</span>
         <h3 style="font-size:22px; margin:10px 0 14px;">Активная печать слоя</h3>
         <p style="font-size:13.5px; color:var(--muted); line-height:1.55;">Температура сопла: 220°C · Стол: 65°C · Камера закрыта. Прозрачная дверца позволяет контролировать каждый слой.</p>
       </div>
@@ -112,6 +112,7 @@
   <footer>© 2026 FORMA — 3D-печать в Ставрополе · Bambu Lab P1S</footer>
 
   <script>
+    // Переключение форматов
     const items = document.querySelectorAll('.format-item');
     const pt = document.getElementById('pt');
     const pd = document.getElementById('pd');
@@ -123,6 +124,30 @@
         pd.textContent = el.dataset.d;
       });
     });
+
+    // Принтер: сначала по центру, при скролле вниз уезжает вправо и докручивается
+    const scene = document.getElementById('scene');
+    const printer = document.getElementById('printer3d');
+
+    function updateOnScroll() {
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      const vh = window.innerHeight || 800;
+      const progress = Math.min(scrollY / (vh * 0.6), 1); // 0 -> 1 при прокрутке вниз
+
+      const maxMoveX = Math.min(window.innerWidth * 0.36, 420);
+      const moveX = progress * maxMoveX;
+
+      // Держим принтер в пределах первого экрана, пока он уезжает вправо
+      const stayY = scrollY * 0.35;
+
+      scene.style.transform = `translate(${moveX}px, ${-stayY}px)`;
+      printer.style.animation = 'none'; // отключаем автоповорот при скролле
+      printer.style.transform = `rotateY(${-22 + progress * 180}deg) rotateX(6deg) translateY(-6px)`;
+    }
+
+    window.addEventListener('scroll', updateOnScroll, { passive: true });
+    window.addEventListener('resize', updateOnScroll);
+    updateOnScroll();
   </script>
 </body>
 </html>
