@@ -1,148 +1,219 @@
 <!DOCTYPE html>
-<html lang="ru" class="no-js">
+<html lang="ru">
 <head>
-  <meta charset="UTF-8">`n  <meta name="yandex-verification" content="c3e+22907cca6f0d5" />`n  <meta name="keywords" content="купить 3д модели ставрополь, 3D модели Ставрополь, цифровые модели для печати, STL OBJ 3MF, каталог 3D моделей">
+  <meta charset="UTF-8">
+  <meta name="yandex-verification" content="c3e22907cca6f0d5" />
+  <meta name="keywords" content="купить 3д модели ставрополь, 3D модели Ставрополь, цифровые модели для печати, STL OBJ 3MF, каталог 3D моделей">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Купить 3D-модели в Ставрополе — каталог цифровых моделей для печати | FORMA</title>
-  <meta name="description" content="Купить 3D-модели в Ставрополе: готовые цифровые модели для 3D-печати — декор, арт-объекты, механика. STL, OBJ и 3MF, проверены в слайсере, скачивание сразу после оплаты. Доставка по Ставрополю и России, самовывоз.">>
-  <meta name="theme-color" content="#f2f0eb">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23131417'/%3E%3Cpath d='M22 46V18h22v7H30v5h11v6H30v10z' fill='%23f2f0eb'/%3E%3Ccircle cx='47' cy='44' r='4' fill='%23d4552a'/%3E%3C/svg%3E">
+  <meta name="description" content="Купить 3D-модели в Ставрополе: готовые цифровые модели для 3D-печати — декор, арт-объекты, механика. STL, OBJ и 3MF, проверены в слайсере, скачивание сразу после оплаты. Доставка по Ставрополю и России, самовывоз.">
+  <meta name="theme-color" content="#08080a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308080a'/%3E%3Cpath d='M22 46V18h22v7H30v5h11v6H30v10z' fill='%23f2f2f0'/%3E%3Ccircle cx='47' cy='44' r='4' fill='%23ff6a2b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="canonical" href="https://wh1rooo.github.io/3d-models-stavropol/">`n  <link rel="stylesheet" href="style.css">`n  <meta property="og:type" content="website">`n  <meta property="og:site_name" content="FORMA — 3D-модели Ставрополь">`n  <meta property="og:title" content="Купить 3D-модели в Ставрополе — каталог цифровых моделей для печати | FORMA">`n  <meta property="og:description" content="Готовые 3D-модели для печати: декор, арт-объекты, механика. STL, OBJ, 3MF — проверены в слайсере, файлы сразу после оплаты. Ставрополь, доставка по РФ.">`n  <meta property="og:url" content="https://wh1rooo.github.io/3d-models-stavropol/">`n  <meta property="og:locale" content="ru_RU">`n  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://wh1rooo.github.io/3d-models-stavropol/">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="website">
+    <meta property="og:site_name" content="FORMA — 3D-модели Ставрополь">
+    <meta property="og:title" content="Купить 3D-модели в Ставрополе — каталог цифровых моделей для печати | FORMA">
+    <meta property="og:description" content="Готовые 3D-модели для печати: декор, арт-объекты, механика. STL, OBJ, 3MF — проверены в слайсере, файлы сразу после оплаты. Ставрополь, доставка по РФ.">
+    <meta property="og:url" content="https://wh1rooo.github.io/3d-models-stavropol/">
+    <meta property="og:locale" content="ru_RU">
+    <meta name="twitter:card" content="summary_large_image">
 </head>
 <body id="top">
 
-  <div class="bg-glow" aria-hidden="true">
-    <span class="glow glow-1"></span>
-    <span class="glow glow-2"></span>
-    <span class="glow glow-3"></span>
+  <div class="bg" aria-hidden="true">
+    <span class="bg-glow bg-glow-1"></span>
+    <span class="bg-glow bg-glow-2"></span>
   </div>
   <div class="grain" aria-hidden="true"></div>
-  <canvas class="particles" id="particles" aria-hidden="true"></canvas>
+
   <div class="scroll-progress" aria-hidden="true"><span id="scrollBar"></span></div>
+
+  <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <span class="cursor-ring"></span>
+    <span class="cursor-dot"></span>
+  </div>
 
   <header class="site-header" id="header">
     <div class="header-inner">
-      <a class="logo" href="#top" aria-label="FORMA Ставрополь — в начало страницы">
+      <a class="logo" href="#top" aria-label="FORMA — 3D-модели, в начало страницы">
         <span class="logo-mark" aria-hidden="true"></span>
-        <span class="logo-text">FORMA <small>STAVROPOL</small></span>
+        <span class="logo-text">FORMA <small>3D MODELS</small></span>
       </a>
 
       <nav class="nav" aria-label="Основная навигация">
-        <a href="#formats" data-nav="formats">Форматы</a>
-        <a href="#specs" data-nav="specs">Технологии</a>
-        <a href="#where" data-nav="where">Где забрать</a>
+        <a href="#catalog" data-nav="catalog">Каталог</a>
+        <a href="#features" data-nav="features">Форматы</a>
+        <a href="#how" data-nav="how">Как купить</a>
+        <a class="nav-ext" href="https://makerworld.com/" target="_blank" rel="noopener noreferrer">MakerWorld <span aria-hidden="true">↗</span></a>
       </nav>
 
       <div class="header-right">
-        <a class="btn btn-dark btn-sm header-cta" href="#where">
-          Заказать печать <span class="arrow" aria-hidden="true">→</span>
-        </a>
-        <button class="burger" type="button" id="burger" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobile-menu">
+        <button class="cart-btn" id="cartOpen" type="button" aria-label="Открыть корзину">
+          <span>Корзина</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="mobileMenu">
           <span></span>
           <span></span>
         </button>
       </div>
     </div>
-
-    <div class="mobile-menu" id="mobile-menu">
-      <nav aria-label="Мобильная навигация">
-        <a href="#formats">Форматы</a>
-        <a href="#specs">Технологии</a>
-        <a href="#where">Где забрать</a>
-        <a class="btn btn-dark" href="#where">Заказать печать <span class="arrow" aria-hidden="true">→</span></a>
-      </nav>
-    </div>
   </header>
+
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav aria-label="Мобильная навигация">
+      <a href="#catalog"><span>01</span>Каталог</a>
+      <a href="#features"><span>02</span>Форматы</a>
+      <a href="#how"><span>03</span>Как купить</a>
+      <a class="mobile-ext" href="https://makerworld.com/" target="_blank" rel="noopener noreferrer"><span>04</span>MakerWorld ↗</a>
+      <button class="mobile-cart" id="mobileCart" type="button"><span>Корзина</span><b id="mobileCartCount">0</b></button>
+    </nav>
+  </div>
 
   <main>
     <section class="hero" id="hero" aria-labelledby="hero-title">
-      <div class="hero-bg-title" id="heroTitle" aria-hidden="true">FORMA</div>
+      <div class="hero-word" id="heroWord" aria-hidden="true">FORMA</div>
+
+      <div class="hero-topline">
+        <span class="mono">[ 3D-МОДЕЛИ ДЛЯ ПЕЧАТИ И ТВОРЧЕСТВА ]</span>
+        <span class="mono hero-topline-right">STL · OBJ · 3MF</span>
+      </div>
 
       <div class="hero-copy">
-        <span class="micro"><i>[01]</i> — купить 3D-модели в Ставрополе</span>
-        <h1 id="hero-title">
-          <span class="line">Купить 3D-модели</span>
-          <span class="line">в <span class="hl">Ставрополе</span></span>
-        </h1>
-        <p>Готовые цифровые модели для 3D-печати: декор, арт-объекты и механика. STL, OBJ и 3MF — проверены в слайсере, файлы приходят сразу после оплаты. Печатайте дома или в мастерской.</p>
+        <p class="micro"><i>[01]</i> — ЦИФРОВОЙ МАРКЕТ</p>
+        <h1 id="hero-title">3D-модели для печати и творчества</h1>
+        <p class="hero-sub">Скульптуры, декор и механика — проверены в слайсере. Файлы приходят сразу после оплаты: печатайте дома или отправляйте в мастерскую.</p>
         <div class="cta">
-          <a class="btn btn-dark" href="#catalog">Смотреть каталог <span class="arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn-ghost" href="#stavropol">Ставрополь: самовывоз и доставка</a>
+          <a class="btn btn-light" href="#catalog">Смотреть каталог <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#how">Как купить</a>
         </div>
       </div>
 
-      <div class="scroll-hint" aria-hidden="true">
-        <span class="mouse"><i></i></span>
-        <span>Листайте — принтер повернётся</span>
+      <div class="hero-meta">
+        <div class="hero-model">
+          <span class="micro">МОДЕЛЬ <b id="heroModelIdx">01</b> / 04</span>
+          <strong id="heroModelName">Спираль</strong>
+          <span class="hero-model-meta" id="heroModelMeta">48 200 полигонов · STL · 3MF</span>
+        </div>
+        <div class="scroll-hint" aria-hidden="true">
+          <span>Листайте — модель повернётся</span>
+          <span class="mouse"><i></i></span>
+        </div>
+      </div>
+
+      <div class="fallback-object" aria-hidden="true">
+        <svg viewBox="0 0 280 340" fill="none">
+          <defs>
+            <linearGradient id="fb-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".45" stop-color="#9a9aa2"/>
+              <stop offset="1" stop-color="#3b3b42"/>
+            </linearGradient>
+            <linearGradient id="fb-b" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#d7d7dc"/>
+              <stop offset="1" stop-color="#4a4a52"/>
+            </linearGradient>
+          </defs>
+          <polygon points="140,18 236,96 204,286 76,286 44,96" fill="url(#fb-a)"/>
+          <polygon points="140,18 236,96 140,132" fill="url(#fb-b)" opacity=".82"/>
+          <polygon points="44,96 140,132 76,286" fill="#2f2f36" opacity=".7"/>
+          <polygon points="140,132 236,96 204,286" fill="#5f5f68" opacity=".7"/>
+          <polygon points="76,286 140,132 204,286" fill="#a6a6ae" opacity=".55"/>
+          <polyline points="140,18 140,132 44,96" stroke="#fff" stroke-opacity=".4"/>
+          <polyline points="140,132 204,286" stroke="#fff" stroke-opacity=".25"/>
+        </svg>
       </div>
     </section>
+
+    <div class="hero-space" aria-hidden="true"></div>
 
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
         <div class="ticker-half">
-          <span>PLA</span><i></i><span>PETG</span><i></i><span>ABS / ASA</span><i></i><span>Композиты</span><i></i><span>Слой 0.08 мм</span><i></i><span>Камера 256³ мм</span><i></i><span>Bambu Lab P1S</span><i></i><span>Ставрополь</span><i></i>
-          <span>PLA</span><i></i><span>PETG</span><i></i><span>ABS / ASA</span><i></i><span>Композиты</span><i></i><span>Слой 0.08 мм</span><i></i><span>Камера 256³ мм</span><i></i><span>Bambu Lab P1S</span><i></i><span>Ставрополь</span><i></i>
+          <span>STL</span><i></i><span>OBJ</span><i></i><span>3MF</span><i></i><span>Готово к печати</span><i></i><span>Мгновенный доступ</span><i></i><span>Проверено в слайсере</span><i></i><span>Цифровая доставка</span><i></i><span>FORMA Models</span><i></i>
+          <span>STL</span><i></i><span>OBJ</span><i></i><span>3MF</span><i></i><span>Готово к печати</span><i></i><span>Мгновенный доступ</span><i></i><span>Проверено в слайсере</span><i></i><span>Цифровая доставка</span><i></i><span>FORMA Models</span><i></i>
         </div>
         <div class="ticker-half">
-          <span>PLA</span><i></i><span>PETG</span><i></i><span>ABS / ASA</span><i></i><span>Композиты</span><i></i><span>Слой 0.08 мм</span><i></i><span>Камера 256³ мм</span><i></i><span>Bambu Lab P1S</span><i></i><span>Ставрополь</span><i></i>
-          <span>PLA</span><i></i><span>PETG</span><i></i><span>ABS / ASA</span><i></i><span>Композиты</span><i></i><span>Слой 0.08 мм</span><i></i><span>Камера 256³ мм</span><i></i><span>Bambu Lab P1S</span><i></i><span>Ставрополь</span><i></i>
+          <span>STL</span><i></i><span>OBJ</span><i></i><span>3MF</span><i></i><span>Готово к печати</span><i></i><span>Мгновенный доступ</span><i></i><span>Проверено в слайсере</span><i></i><span>Цифровая доставка</span><i></i><span>FORMA Models</span><i></i>
+          <span>STL</span><i></i><span>OBJ</span><i></i><span>3MF</span><i></i><span>Готово к печати</span><i></i><span>Мгновенный доступ</span><i></i><span>Проверено в слайсере</span><i></i><span>Цифровая доставка</span><i></i><span>FORMA Models</span><i></i>
         </div>
       </div>
     </div>
 
-    <section class="section" id="formats" aria-labelledby="formats-title">
+    <section class="section catalog" id="catalog" aria-labelledby="catalog-title">
       <div class="section-inner">
         <div class="section-main">
           <div class="section-head reveal">
-            <span class="micro"><i>[02]</i> — Форматы</span>
-            <h2 class="section-title" id="formats-title">Что внутри покупки</h2>
+            <p class="micro"><i>[02]</i> — КАТАЛОГ</p>
+            <h2 class="display" id="catalog-title">Хиты каталога</h2>
+            <p class="section-lead">Четыре модели, с которых удобно начать — всё печатается <b>только PLA-пластиком</b>. Нажмите на название — модель в превью сменится, а детали и цена обновятся.</p>
           </div>
 
-          <div class="formats">
-            <div class="format-list" role="group" aria-label="Форматы работы">
-              <button type="button" class="format-item active reveal" aria-pressed="true" data-t="Готовая печать" data-d="Загружайте STL / 3MF / OBJ — подготовим G-code и напечатаем на Bambu Lab P1S в Ставрополе.">
-                <span class="format-idx">01</span>
-                <span class="format-body">
-                  <h3>Готовая 3D-печать</h3>
-                  <p>PLA, PETG, ABS/ASA и композиты. Чистая постобработка кромок.</p>
-                </span>
-                <span class="format-mark" aria-hidden="true"></span>
-              </button>
+          <div class="catalog-tools reveal">
+            <label class="search" for="modelSearch">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input type="search" id="modelSearch" placeholder="Найти модель: ваза, ночник, гироскоп…" autocomplete="off">
+              <button class="search-clear" id="searchClear" type="button" aria-label="Очистить поиск" hidden>×</button>
+            </label>
+            <span class="search-status" id="searchStatus" role="status" aria-live="polite">4 модели в подборке</span>
+          </div>
+          <p class="search-empty" id="searchEmpty" hidden>Ничего не нашлось. <button class="link-btn" type="button" data-open-find>Опишите модель — найдём и закажем</button></p>
 
-              <button type="button" class="format-item reveal" aria-pressed="false" data-t="3D-моделирование" data-d="Разработаем CAD-модель с нуля по вашим эскизам, чертежам или фото.">
-                <span class="format-idx">02</span>
-                <span class="format-body">
-                  <h3>Индивидуальные модели</h3>
-                  <p>Прототипы, корпуса, шестерни, крепления и детали под замену.</p>
-                </span>
-                <span class="format-mark" aria-hidden="true"></span>
-              </button>
+          <div class="model-list" role="group" aria-label="Модели каталога">
+            <button class="model-item active reveal" type="button" data-model="0" aria-pressed="true">
+              <span class="mi-idx">01</span>
+              <span class="mi-body"><span class="mi-name">Спираль</span><span class="mi-cat">Декор · ваза</span></span>
+              <span class="mi-price">490 ₽</span>
+              <span class="mi-dot" aria-hidden="true"></span>
+            </button>
+            <button class="model-item reveal" type="button" data-model="1" aria-pressed="false" style="--d:1">
+              <span class="mi-idx">02</span>
+              <span class="mi-body"><span class="mi-name">Узел</span><span class="mi-cat">Арт-объект</span></span>
+              <span class="mi-price">690 ₽</span>
+              <span class="mi-dot" aria-hidden="true"></span>
+            </button>
+            <button class="model-item reveal" type="button" data-model="2" aria-pressed="false" style="--d:2">
+              <span class="mi-idx">03</span>
+              <span class="mi-body"><span class="mi-name">Кристалл</span><span class="mi-cat">Геометрия · ночник</span></span>
+              <span class="mi-price">390 ₽</span>
+              <span class="mi-dot" aria-hidden="true"></span>
+            </button>
+            <button class="model-item reveal" type="button" data-model="3" aria-pressed="false" style="--d:3">
+              <span class="mi-idx">04</span>
+              <span class="mi-body"><span class="mi-name">Орбита</span><span class="mi-cat">Механика · гироскоп</span></span>
+              <span class="mi-price">590 ₽</span>
+              <span class="mi-dot" aria-hidden="true"></span>
+            </button>
+          </div>
 
-              <button type="button" class="format-item reveal" aria-pressed="false" data-t="Серийные тиражи" data-d="Печать небольшими партиями с контролем допусков и единым качеством слоя.">
-                <span class="format-idx">03</span>
-                <span class="format-body">
-                  <h3>Мелкосерийное производство</h3>
-                  <p>До 16 цветов и поддержка инженерных пластиков для бизнеса.</p>
-                </span>
-                <span class="format-mark" aria-hidden="true"></span>
-              </button>
+          <div class="model-detail reveal" id="modelDetail">
+            <p class="model-desc" id="modelDesc">Витая ваза под сухоцветы. Стены от 1,4 мм, печатается без поддержек на FDM-принтере.</p>
+            <div class="model-specs">
+              <div><span>Полигоны</span><b id="modelPolys">48 200</b></div>
+              <div><span>Форматы</span><b id="modelFormats">STL · 3MF</b></div>
+              <div><span>Цена</span><b id="modelPrice">490 ₽</b></div>
             </div>
+            <div class="model-actions">
+              <button class="btn btn-light" id="addToCart" type="button">В корзину <span class="arrow" aria-hidden="true">→</span></button>
+              <span class="model-note">Файлы доступны сразу после оплаты</span>
+            </div>
+          </div>
 
-            <div class="glass format-preview reveal" style="--d:1">
-              <span class="micro">Bambu Lab P1S · Готов к печати</span>
-              <div class="preview-body" id="previewBody">
-                <h3 id="pt">Готовая печать</h3>
-                <p id="pd">Загружайте STL / 3MF / OBJ — подготовим G-code и напечатаем на Bambu Lab P1S в Ставрополе.</p>
-              </div>
-              <div class="preview-visual" aria-hidden="true">
-                <div class="layer-stack">
-                  <i></i><i></i><i></i><i></i><i></i><i></i>
-                </div>
-                <span class="preview-tag">STL · 3MF · OBJ</span>
-              </div>
+          <div class="find-card reveal" id="findModel">
+            <div class="find-copy">
+              <span class="micro"><i>[ ? ]</i> — ПОИСК МОДЕЛИ</span>
+              <h3>Не нашли нужную модель?</h3>
+              <p>Опишите, что ищете, или пришлите ссылку на референс — найдём модель, проверим файлы под печать <b>только PLA-пластиком</b> и оформим заказ. Готовые работы также можно посмотреть на MakerWorld.</p>
+            </div>
+            <div class="find-actions">
+              <button class="btn btn-light" type="button" data-open-find>Найти и заказать <span class="arrow" aria-hidden="true">→</span></button>
+              <a class="btn btn-ghost" href="https://makerworld.com/" target="_blank" rel="noopener noreferrer">MakerWorld <span class="arrow" aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -150,150 +221,229 @@
       </div>
     </section>
 
-    <section class="section" id="specs" aria-labelledby="specs-title">
+    <section class="section features" id="features" aria-labelledby="features-title">
       <div class="section-inner">
         <div class="section-main">
           <div class="section-head reveal">
-            <span class="micro"><i>[03]</i> — Технологии</span>
-            <h2 class="section-title" id="specs-title">Точность без лишнего</h2>
+            <p class="micro"><i>[03]</i> — ЧТО ВНУТРИ</p>
+            <h2 class="display" id="features-title">Форматы без лишнего</h2>
           </div>
 
-          <div class="specs">
-            <div class="spec-list">
-              <div class="spec-row reveal">
-                <div class="spec-num"><span class="count" data-target="0.08" data-decimals="2">0.08</span><small>мм</small></div>
-                <div class="spec-info">
-                  <h4>Толщина слоя</h4>
-                  <p>Минимальные ступеньки и гладкие стенки даже на мелких деталях.</p>
-                </div>
-              </div>
-
-              <div class="spec-row reveal" style="--d:1">
-                <div class="spec-num"><span class="count" data-target="500">500</span><small>мм/с</small></div>
-                <div class="spec-info">
-                  <h4>Скорость CoreXY</h4>
-                  <p>Печать срочных моделей в день обращения без потери прочности.</p>
-                </div>
-              </div>
-
-              <div class="spec-row reveal" style="--d:2">
-                <div class="spec-num"><span class="count" data-target="256">256</span><sup>3</sup><small>мм</small></div>
-                <div class="spec-info">
-                  <h4>Область построения</h4>
-                  <p>Закрытая термокамера P1S позволяет печатать ABS/ASA и крупные сборки.</p>
-                </div>
+          <div class="feature-rows">
+            <div class="feature-row reveal">
+              <div class="feature-num">3</div>
+              <div class="feature-text">
+                <h3>формата файлов</h3>
+                <p>STL и 3MF — для печати, OBJ — для рендера и доработки в любом редакторе.</p>
               </div>
             </div>
-
-            <div class="glass chamber reveal" style="--d:1">
-              <div class="chamber-head">
-                <span class="micro">P1S Chamber Status</span>
-                <span class="status-pill"><i aria-hidden="true"></i>Печать активна</span>
+            <div class="feature-row reveal" style="--d:1">
+              <div class="feature-num">0</div>
+              <div class="feature-text">
+                <h3>минут ожидания</h3>
+                <p>Ссылка на скачивание появляется сразу после оплаты и остаётся доступной.</p>
               </div>
-              <h3>Активная печать слоя</h3>
-              <p>Температура сопла: 220°C · Стол: 65°C · Камера закрыта. Прозрачная дверца позволяет контролировать каждый слой.</p>
-
-              <div class="meters" aria-hidden="true">
-                <div class="meter">
-                  <div class="meter-top"><span>Сопло</span><b>220°C</b></div>
-                  <div class="meter-bar"><span style="--v:86%"></span></div>
-                </div>
-                <div class="meter meter-cool">
-                  <div class="meter-top"><span>Стол</span><b>65°C</b></div>
-                  <div class="meter-bar"><span style="--v:52%"></span></div>
-                </div>
+            </div>
+            <div class="feature-row reveal" style="--d:2">
+              <div class="feature-num">∞</div>
+              <div class="feature-text">
+                <h3>скачиваний</h3>
+                <p>Файлы можно скачать заново на любом устройстве — они привязаны к вашему заказу.</p>
               </div>
             </div>
           </div>
         </div>
-        <div class="dock" data-dock aria-hidden="true"></div>
+
+        <div class="print-card reveal" style="--d:1">
+          <div class="print-card-head">
+            <span class="micro">PRINT PREVIEW</span>
+            <span class="pill">Слой 0.12 мм</span>
+          </div>
+          <div class="print-stage" aria-hidden="true">
+            <div class="layers">
+              <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i>
+              <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
+              <i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
+              <i style="--i:12"></i><i style="--i:13"></i><i style="--i:14" class="layer-top"></i>
+            </div>
+          </div>
+          <p>Каждая модель проверена в слайсере: толщина стенок от 1,2 мм, минимум поддержек, ровная посадка на стол.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="where" aria-labelledby="where-title">
-      <div class="section-inner">
-        <div class="section-main">
-          <div class="section-head reveal">
-            <span class="micro"><i>[04]</i> — Где забрать</span>
-            <h2 class="section-title" id="where-title">Купить 3D-модели в Ставрополе</h2>
-          </div>
-
-          <div class="cards">
-            <article class="glass card reveal">
-              <span class="num">01</span>
-              <h3>Онлайн-заказ</h3>
-              <p>Выберите модель в каталоге — оплата онлайн, файлы приходят сразу. Работаем со всем Ставропольским краем.</p>
-            </article>
-
-            <article class="glass card reveal" style="--d:1">
-              <span class="num">02</span>
-              <h3>Самовывоз в Ставрополе</h3>
-              <p>Заберите готовую модель в центре Ставрополя по предварительной договорённости.</p>
-            </article>
-
-            <article class="glass card reveal" style="--d:2">
-              <span class="num">03</span>
-              <h3>Доставка по городу и РФ</h3>
-              <p>Курьер по Ставрополю в день готовности или отправка СДЭК в любой регион.</p>
-            </article>
-          </div>
+    <section class="how" id="how" aria-labelledby="how-title">
+      <div class="how-inner">
+        <div class="section-head reveal">
+          <p class="micro"><i>[04]</i> — КАК КУПИТЬ</p>
+          <h2 class="display" id="how-title">Три шага до печати</h2>
         </div>
-        <div class="dock" data-dock aria-hidden="true"></div>
+
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step-num">01</span>
+            <h3>Выберите модель</h3>
+            <p>Найдите подходящую модель в каталоге и проверьте описание, форматы и цену.</p>
+          </article>
+          <article class="step reveal" style="--d:1">
+            <span class="step-num">02</span>
+            <h3>Оплатите онлайн</h3>
+            <p>Оплата картой или СБП — без регистрации и звонков. Чек придёт на почту.</p>
+          </article>
+          <article class="step reveal" style="--d:2">
+            <span class="step-num">03</span>
+            <h3>Скачайте файлы</h3>
+            <p>STL, OBJ или 3MF — сразу после оплаты. Печатайте дома или отправляйте в мастерскую.</p>
+          </article>
+        </div>
+
+        <div class="how-cta reveal">
+          <a class="btn btn-dark" href="#catalog"><span class="arrow arrow-up" aria-hidden="true">↑</span> Вернуться в каталог</a>
+          <span class="how-note">Лицензия: личные и коммерческие проекты</span>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-word" aria-hidden="true">FORMA</div>
-    <p>© 2026 FORMA — 3D-печать в Ставрополе · Bambu Lab P1S</p>
+  <footer class="site-footer" id="footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <strong>FORMA</strong>
+          <span>3D-модели для печати и творчества. Цифровая доставка по всему миру.</span>
+        </div>
+        <div class="footer-cols">
+          <div class="footer-col">
+            <span class="micro">КАТАЛОГ</span>
+            <a href="#catalog">Хиты каталога</a>
+            <button type="button" data-open-find>Найти свою модель</button>
+            <a href="https://makerworld.com/" target="_blank" rel="noopener noreferrer">MakerWorld ↗</a>
+            <a href="#features">Форматы</a>
+            <a href="#how">Как купить</a>
+          </div>
+          <div class="footer-col">
+            <span class="micro">ЗАКАЗ</span>
+            <button type="button" id="footerCart">Корзина</button>
+            <a href="#top">Наверх</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-word" aria-hidden="true">FORMA</div>
+      <div class="footer-bottom">
+        <span>© 2026 FORMA — купить 3D-модели в Ставрополе · STL · OBJ · 3MF — 3D-модели</span>
+        <span>Ставрополь · цифровая доставка</span>
+      </div>
+    </div>
   </footer>
 
-  <div class="scene" id="scene" aria-hidden="true">
-    <div class="scene-disc"></div>
-    <div class="scene-shadow"></div>
-
-    <div class="printer" id="printer">
-      <div class="spool"></div>
-
-      <div class="face face-front">
-        <div class="door">
-          <span class="led"></span>
-          <div class="bed"></div>
-          <div class="print"></div>
-          <div class="nozzle"></div>
-        </div>
-        <div class="front-ui">
-          <span>Bambu Lab</span>
-          <i></i>
-        </div>
-      </div>
-
-      <div class="face face-back">
-        <div class="back-panel"></div>
-        <span class="back-label">P1S</span>
-      </div>
-
-      <div class="face face-left">
-        <div class="vents"></div>
-      </div>
-
-      <div class="face face-right">
-        <div class="vents"></div>
-        <span class="side-label">FORMA</span>
-      </div>
-
-      <div class="face face-top">
-        <div class="top-reel"></div>
-      </div>
-
-      <div class="face face-bottom"></div>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Корзина">
+    <div class="cart-head">
+      <span class="cart-title">Корзина <b id="cartTitleCount">0</b></span>
+      <button class="icon-close" id="cartClose" type="button" aria-label="Закрыть корзину">×</button>
     </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-foot">
+      <div class="cart-total"><span>Итого</span><b id="cartTotal">0 ₽</b></div>
+      <button class="btn btn-light btn-block" id="checkoutBtn" type="button">Оформить заказ <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="cart-note">Демо-корзина: оплата не подключена, состав хранится в этом браузере.</p>
+    </div>
+  </aside>
 
-    <div class="part part-1"></div>
-    <div class="part part-2"></div>
-    <div class="part part-3"></div>
+  <div class="modal" id="checkoutModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="icon-close modal-close" id="modalClose" type="button" aria-label="Закрыть окно">×</button>
+      <div id="modalBody">
+        <p class="micro"><i>[ ORDER ]</i> — ОФОРМЛЕНИЕ</p>
+        <h3 id="modalTitle">Почти готово</h3>
+        <div class="modal-summary" id="modalSummary"></div>
+        <form id="checkoutForm" novalidate>
+          <label class="field">
+            <span>Как вас зовут</span>
+            <input type="text" id="orderName" name="name" autocomplete="name" placeholder="Иван" required>
+            <em class="field-error" id="orderNameError">Укажите имя — хотя бы две буквы.</em>
+          </label>
+          <label class="field">
+            <span>Email или Telegram</span>
+            <input type="text" id="orderContact" name="contact" autocomplete="email" placeholder="you@mail.ru или @nickname" required>
+            <em class="field-error" id="orderContactError">Оставьте контакт для связи по заказу.</em>
+          </label>
+          <button class="btn btn-light btn-block" type="submit">Подтвердить заказ <span class="arrow" aria-hidden="true">→</span></button>
+          <p class="cart-note">Демо-режим: заказ сохранится только в этом браузере. Оплата и отправка файлов подключаются при запуске магазина.</p>
+        </form>
+      </div>
+    </div>
   </div>
 
-  <script type="application/ld+json">`n  {`n    "@context": "https://schema.org",`n    "@type": "LocalBusiness",`n    "name": "FORMA — 3D-модели Ставрополь",`n    "url": "https://wh1rooo.github.io/3d-models-stavropol/",`n    "telephone": "+79064900708",`n    "email": "forma@example.com",`n    "address": {`n      "@type": "PostalAddress",`n      "addressLocality": "Ставрополь",`n      "addressCountry": "RU"`n    },`n    "areaServed": "Ставрополь, Ставропольский край",`n    "description": "Готовые 3D-модели для печати: декор, арт-объекты, механика. STL, OBJ, 3MF — проверены в слайсере, скачивание сразу после оплаты.",`n    "priceRange": "390–690 ₽",`n    "hasOfferCatalog": {`n      "@type": "OfferCatalog",`n      "name": "Каталог 3D-моделей",`n      "itemListElement": [`n        {"@type": "Offer", "name": "Спираль — декор, ваза", "price": "490", "priceCurrency": "RUB", "category": "Декор"},`n        {"@type": "Offer", "name": "Узел — арт-объект", "price": "690", "priceCurrency": "RUB", "category": "Арт"},`n        {"@type": "Offer", "name": "Кристалл — геометрия, ночник", "price": "390", "priceCurrency": "RUB", "category": "Геометрия"},`n        {"@type": "Offer", "name": "Орбита — механика, гироскоп", "price": "590", "priceCurrency": "RUB", "category": "Механика"}`n      ]`n    }`n  }`n  </script>`n  <script src="script.js" defer></script>
+  <div class="modal" id="findModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close-find></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="findTitle">
+      <button class="icon-close modal-close" id="findClose" type="button" aria-label="Закрыть окно">×</button>
+      <div id="findBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "FORMA — 3D-модели Ставрополь",
+    "url": "https://wh1rooo.github.io/3d-models-stavropol/",
+    "telephone": "+79064900708",
+    "email": "forma@example.com",
+    "address": {"@type": "PostalAddress", "addressLocality": "Ставрополь", "addressCountry": "RU"},
+    "areaServed": "Ставрополь, Ставропольский край",
+    "description": "Готовые 3D-модели для печати: декор, арт-объекты, механика. STL, OBJ, 3MF — проверены в слайсере, скачивание сразу после оплаты.",
+    "priceRange": "390–690 ₽",
+    "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Каталог 3D-моделей", "itemListElement": [
+        {"@type": "Offer", "name": "Спираль — декор, ваза", "price": "490", "priceCurrency": "RUB", "category": "Декор"},
+        {"@type": "Offer", "name": "Узел — арт-объект", "price": "690", "priceCurrency": "RUB", "category": "Арт"},
+        {"@type": "Offer", "name": "Кристалл — геометрия, ночник", "price": "390", "priceCurrency": "RUB", "category": "Геометрия"},
+        {"@type": "Offer", "name": "Орбита — механика, гироскоп", "price": "590", "priceCurrency": "RUB", "category": "Механика"}
+      ]}
+  }
+  </script>
+<!-- Чат с администратором -->
+  <div class="chat-widget" id="adminChat" aria-hidden="true">
+    <button class="chat-bubble" id="chatOpen" type="button" aria-label="Написать администратору">
+      <span class="chat-bubble-icon" aria-hidden="true"></span>
+      <span class="chat-bubble-badge" aria-hidden="true"></span>
+    </button>
+    <div class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+      <div class="chat-head">
+        <span class="chat-avatar" aria-hidden="true"></span>
+        <div>
+          <strong id="chatTitle">Администратор</strong>
+          <span class="chat-status">обычно отвечает за5 минут</span>
+        </div>
+        <button class="icon-close chat-close" id="chatClose" type="button" aria-label="Закрыть чат">×</button>
+      </div>
+      <div class="chat-body" id="chatBody">
+        <div class="chat-msg admin">
+          <span class="chat-avatar small" aria-hidden="true"></span>
+          Привет! Помогу выбрать модель для печати. Опишите, что ищете — или напишите напрямую в <a href="https://max.ru/" target="_blank" rel="noopener" class="chat-link">Max</a>.
+        </div>
+      </div>
+      <form class="chat-form" id="chatForm" novalidate>
+        <label class="field">
+          <span>Ваше имя</span>
+          <input type="text" id="chatName" name="chatName" autocomplete="name" placeholder="Иван" required>
+        </label>
+        <label class="field">
+          <span>Сообщение</span>
+          <textarea id="chatText" name="chatText" rows="3" placeholder="Какая модель нужна? Формат, размер, бюджет…" required></textarea>
+        </label>
+        <button class="btn btn-light btn-block" type="submit">Отправить администратору <span class="arrow" aria-hidden="true">→</span></button>
+        <p class="chat-note">Нажимая кнопку, вы открываете диалог в Max — сообщение подставится в поле ввода. Ответ придёт туда же.</p>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
 </body>
 </html>
