@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wh1rooo.github.io/3d-models-stavropol/sitemap.xml
+
+User-agent: Yandex
+Allow: /
