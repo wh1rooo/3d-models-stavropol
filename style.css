@@ -2557,12 +2557,12 @@ html.has-cursor * {
 }
 /* --- Чат с администратором --- */
 .chat-widget{position:fixed;right:22px;bottom:22px;z-index:1000;font-family:'Golos Text',system-ui,-apple-system,'Segoe UI',sans-serif}
-.chat-bubble{position:relative;width:58px;height:58px;border-radius:50%;background:#131417;border:2px solid #f2f2f0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:010px 30px rgba(0,0,0,.35);transition:transform .15s ease}
+.chat-bubble{position:relative;width:58px;height:58px;border-radius:50%;background:#131417;border:2px solid #f2f2f0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:transform .15s ease}
 .chat-bubble:hover{transform:scale(1.08)}
 .chat-bubble-icon{width:26px;height:26px;border-radius:10px;background:#ff6a2b;display:block}
-.chat-bubble-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:05px;border-radius:9px;background:#22c55e;color:#fff;font-size:11px;line-height:18px;text-align:center;white-space:nowrap}
+.chat-bubble-badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#22c55e;color:#fff;font-size:11px;line-height:18px;text-align:center;white-space:nowrap}
 .chat-panel{position:fixed;right:22px;bottom:92px;width:340px;max-width:calc(100vw -44px);background:#0e0f12;border:1px solid #2a2a30;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;max-height:calc(100vh - 120px);overflow:hidden}
-.chat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #2a2a30;flex:00 auto}
+.chat-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #2a2a30;flex:0 0 auto}
 .chat-avatar{width:42px;height:42px;border-radius:50%;background:#2a2a30;display:inline-block}
 .chat-avatar.small{width:32px;height:32px}
 .chat-head strong{display:block;font-size:15px;color:#f2f2f0}
@@ -2573,7 +2573,7 @@ html.has-cursor * {
 .chat-msg{max-width:82%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.45;color:#f2f2f0}
 .chat-msg.admin{background:#1c1d22;border:1px solid #2a2a30;border-bottom-left-radius:4px;align-self:flex-start}
 .chat-link{color:#ff6a2b}
-.chat-form{display:flex;flex-direction:column;gap:10px;padding:14px 18px18px;border-top:1px solid #2a2a30;flex:0 0 auto;background:#0e0f12}
+.chat-form{display:flex;flex-direction:column;gap:10px;padding:14px 18px 18px;border-top:1px solid #2a2a30;flex:0 0 auto;background:#0e0f12}
 .chat-form .field{display:flex;flex-direction:column;gap:6px}
 .chat-form label span{font-size:12px;color:#9a9aa2}
 .chat-form input,.chat-form textarea{width:100%;background:#131417;border:1px solid #2a2a30;border-radius:10px;color:#f2f2f0;font-family:inherit;font-size:14px;padding:10px 12px;resize:vertical}
@@ -2582,3 +2582,12 @@ html.has-cursor * {
 .chat-note{font-size:12px;color:#9a9aa2;line-height:1.45;margin:0}
 
 .mi-body{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+/* --- Чат: открытие, сообщения, заявка в Max --- */
+.chat-widget .chat-panel{display:none}
+.chat-widget.is-open .chat-panel{display:flex}
+.chat-widget.is-open .chat-bubble-badge{display:none}
+.chat-msg.user{background:#ff6a2b;color:#fff;border-bottom-right-radius:4px;align-self:flex-end;white-space:pre-line}
+.chat-msg.admin .chat-link{display:block;margin-top:6px;color:#ff6a2b;text-decoration:underline}
+.chat-msg.admin .chat-copytext{margin:8px 0 0}
+.chat-copytext{margin:8px 0 0;padding:8px 10px;background:#0e0f12;border:1px solid #2a2a30;border-radius:8px;font:12px/1.45 'JetBrains Mono',monospace;white-space:pre-wrap;word-break:break-word;color:#f2f2f0;user-select:all}
+.chat-form [aria-invalid="true"]{border-color:#ff6a2b}

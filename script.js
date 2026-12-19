@@ -416,4 +416,178 @@
     if (reduced) drawParticles(0);
     else requestAnimationFrame(particleLoop);
   }
+
+  /* чат с администратором: заявка на модель уходит в Max */
+
+  const MAX_URL = 'https://web.max.ru/72623204';
+  const chatWidget = document.getElementById('adminChat');
+  const chatOpenBtn = document.getElementById('chatOpen');
+  const chatCloseBtn = document.getElementById('chatClose');
+  const chatFormEl = document.getElementById('chatForm');
+  const chatNameInput = document.getElementById('chatName');
+  const chatTextInput = document.getElementById('chatText');
+  const chatBodyEl = document.getElementById('chatBody');
+
+  function setChat(open) {
+    if (!chatWidget) return;
+    chatWidget.classList.toggle('is-open', open);
+    chatWidget.setAttribute('aria-hidden', String(!open));
+    if (open && chatNameInput) {
+      window.setTimeout(() => {
+        if (chatNameInput.value.trim() && chatTextInput && !chatTextInput.value.trim()) chatTextInput.focus();
+        else chatNameInput.focus();
+      }, 60);
+    }
+  }
+
+  if (chatWidget && chatOpenBtn) {
+    chatOpenBtn.addEventListener('click', () => {
+      setChat(!chatWidget.classList.contains('is-open'));
+    });
+  }
+
+  if (chatWidget && chatCloseBtn) {
+    chatCloseBtn.addEventListener('click', () => setChat(false));
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && chatWidget && chatWidget.classList.contains('is-open')) setChat(false);
+  });
+
+  Array.from(document.querySelectorAll('[data-open-find]')).forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.preventDefault();
+      const findModal = document.getElementById('findModal');
+      if (findModal) {
+        findModal.classList.remove('is-open');
+        findModal.setAttribute('aria-hidden', 'true');
+      }
+      setChat(true);
+    });
+  });
+
+  function fallbackCopy(value) {
+    try {
+      const area = document.createElement('textarea');
+      area.value = value;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(area);
+      return !!ok;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function copyToClipboard(value) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(value).then(() => true).catch(() => fallbackCopy(value));
+    }
+    return Promise.resolve(fallbackCopy(value));
+  }
+
+  function appendChatMessage(text, role) {
+    if (!chatBodyEl) return;
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg ' + role;
+    if (role === 'admin') {
+      const avatar = document.createElement('span');
+      avatar.className = 'chat-avatar small';
+      avatar.setAttribute('aria-hidden', 'true');
+      msg.appendChild(avatar);
+      msg.appendChild(document.createTextNode(' ' + text));
+    } else {
+      msg.textContent = text;
+    }
+    chatBodyEl.appendChild(msg);
+    chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+  }
+
+  function appendChatReply(message, copied, opened) {
+    if (!chatBodyEl) return;
+    const msg = document.createElement('div');
+    msg.className = 'chat-msg admin';
+
+    const avatar = document.createElement('span');
+    avatar.className = 'chat-avatar small';
+    avatar.setAttribute('aria-hidden', 'true');
+    msg.appendChild(avatar);
+
+    let text;
+    if (opened && copied) text = ' Открыл чат в Max. Текст заявки уже скопирован — вставьте его в поле ввода (Ctrl+V) и отправьте.';
+    else if (opened) text = ' Открыл чат в Max. Скопируйте текст заявки ниже и вставьте его в поле ввода:';
+    else if (copied) text = ' Чат в Max не открылся автоматически. Текст заявки скопирован — откройте диалог по ссылке и вставьте его (Ctrl+V):';
+    else text = ' Откройте диалог в Max по ссылке и отправьте текст заявки:';
+
+    msg.appendChild(document.createTextNode(text));
+
+    if (!copied) {
+      const pre = document.createElement('pre');
+      pre.className = 'chat-copytext';
+      pre.textContent = message;
+      msg.appendChild(pre);
+    }
+
+    const link = document.createElement('a');
+    link.className = 'chat-link';
+    link.href = MAX_URL;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Открыть чат в Max';
+    msg.appendChild(link);
+
+    chatBodyEl.appendChild(msg);
+    chatBodyEl.scrollTop = chatBodyEl.scrollHeight;
+  }
+
+  if (chatFormEl && chatNameInput && chatTextInput) {
+    chatNameInput.addEventListener('input', () => {
+      if (chatNameInput.value.trim().length >= 2) chatNameInput.removeAttribute('aria-invalid');
+    });
+    chatTextInput.addEventListener('input', () => {
+      if (chatTextInput.value.trim().length >= 5) chatTextInput.removeAttribute('aria-invalid');
+    });
+
+    chatFormEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const name = chatNameInput.value.trim();
+      const text = chatTextInput.value.trim();
+
+      if (name.length < 2) {
+        chatNameInput.setAttribute('aria-invalid', 'true');
+        chatNameInput.focus();
+        return;
+      }
+      if (text.length < 5) {
+        chatTextInput.setAttribute('aria-invalid', 'true');
+        chatTextInput.focus();
+        return;
+      }
+
+      const message = 'Заявка на 3D-модель\n' +
+        'Имя: ' + name + '\n' +
+        'Что нужно: ' + text + '\n' +
+        'Сайт: https://wh1rooo.github.io/3d-models-stavropol/';
+
+      appendChatMessage(message, 'user');
+
+      const popup = window.open(MAX_URL, '_blank');
+      const opened = !!popup;
+      if (popup) {
+        try { popup.opener = null; } catch (error) {}
+      }
+
+      copyToClipboard(message).then((copied) => {
+        appendChatReply(message, copied, opened);
+      });
+
+      chatTextInput.value = '';
+    });
+  }
 })();
