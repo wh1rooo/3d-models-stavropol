@@ -417,6 +417,473 @@
     else requestAnimationFrame(particleLoop);
   }
 
+  /* ---------- Three.js сцена: 3D-модели каталога ---------- */
+
+  const $id = (id) => document.getElementById(id);
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const catalogEl = $id('catalog');
+  const featuresEl = $id('features');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- кастомный курсор ---------- */
+
+  if (finePointer && !reduced) {
+    const cursorEl = $id('cursor');
+    if (cursorEl) {
+      doc.classList.add('has-cursor');
+      let mx = window.innerWidth / 2;
+      let my = window.innerHeight / 2;
+      let cx = mx;
+      let cy = my;
+      let shown = false;
+
+      window.addEventListener('pointermove', (event) => {
+        if (event.pointerType === 'touch') return;
+        mx = event.clientX;
+        my = event.clientY;
+        if (!shown) {
+          shown = true;
+          cx = mx;
+          cy = my;
+          cursorEl.classList.add('is-visible');
+        }
+        cursorEl.classList.toggle('is-hover', Boolean(event.target.closest('a, button, input, .model-item')));
+      }, { passive: true });
+
+      const cursorLoop = () => {
+        cx += (mx - cx) * 0.2;
+        cy += (my - cy) * 0.2;
+        cursorEl.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+        requestAnimationFrame(cursorLoop);
+      };
+      requestAnimationFrame(cursorLoop);
+    }
+  }
+
+  /* ---------- Three.js ---------- */
+
+  let gl = null;
+
+  function initGL() {
+    const canvas = $id('gl');
+    if (!window.THREE || !canvas) {
+      doc.classList.add('no-gl');
+      return null;
+    }
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      doc.classList.add('no-gl');
+      return null;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.92;
+    renderer.setClearColor(0x000000, 0);
+
+    const threeScene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 7.8);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x060607);
+
+    const addPanel = (hex, mult, w, h, x, y, z, rx, ry) => {
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(mult), side: THREE.DoubleSide });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.set(rx || 0, ry || 0, 0);
+      envScene.add(mesh);
+    };
+    addPanel(0xffffff, 3.6, 10, 3, 0, 6.5, 1, -Math.PI / 2, 0);
+    addPanel(0xffffff, 2.0, 2.4, 9, -7, 0.5, 1.5, 0, Math.PI / 2);
+    addPanel(0xbfd4ff, 1.8, 1.8, 8, 6.6, 1, 0, 0, -Math.PI / 2);
+    addPanel(0xff8a4c, 1.1, 4, 4, 0, 1, -7, 0, 0);
+    addPanel(0x3b3d44, 0.45, 16, 10, 0, -5, 0, -Math.PI / 2, 0);
+
+    try {
+      threeScene.environment = pmrem.fromScene(envScene, 0.02).texture;
+    } catch (err) {
+      /* environment is optional */
+    }
+    pmrem.dispose();
+
+    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    key.position.set(4, 6, 6);
+    threeScene.add(key);
+    const rim = new THREE.DirectionalLight(0xa9c4ff, 1.0);
+    rim.position.set(-6, 2, -4);
+    threeScene.add(rim);
+    const warm = new THREE.PointLight(0xff6a2b, 0.9, 20);
+    warm.position.set(2.5, -2.5, 4);
+    threeScene.add(warm);
+    threeScene.add(new THREE.AmbientLight(0xffffff, 0.12));
+
+    const M = {
+      porcelain: new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.42, metalness: 0.05, side: THREE.DoubleSide }),
+      silver: new THREE.MeshStandardMaterial({ color: 0xd8d9de, roughness: 0.16, metalness: 1.0 }),
+      gunmetal: new THREE.MeshStandardMaterial({ color: 0x646770, roughness: 0.28, metalness: 0.95 }),
+      crystal: new THREE.MeshStandardMaterial({ color: 0xb4b7c0, roughness: 0.2, metalness: 0.92, flatShading: true }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x1a1b20, roughness: 0.18, metalness: 0.9 }),
+      amber: new THREE.MeshStandardMaterial({ color: 0xff7a3a, roughness: 0.34, metalness: 0.55, emissive: 0xff4a12, emissiveIntensity: 0.25 }),
+      edge: new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.24 })
+    };
+
+    const buildVase = () => {
+      const g = new THREE.Group();
+      const pts = [];
+      const H = 3.0;
+      pts.push(new THREE.Vector2(0.06, -H / 2));
+      pts.push(new THREE.Vector2(0.48, -H / 2));
+      for (let i = 1; i <= 56; i += 1) {
+        const t = i / 56;
+        const y = -H / 2 + t * H;
+        const neck = smoothstep(0.55, 0.86, t);
+        const r = 0.46 + 0.42 * Math.sin(Math.PI * Math.pow(t, 0.9)) * (1 - 0.28 * neck) + 0.22 * Math.pow(t, 6);
+        pts.push(new THREE.Vector2(r, y));
+      }
+      const rTop = pts[pts.length - 1].x;
+      pts.push(new THREE.Vector2(rTop - 0.08, H / 2));
+      pts.push(new THREE.Vector2(rTop - 0.12, H / 2 - 0.28));
+
+      const geo = new THREE.LatheGeometry(pts, 140);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i += 1) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const t = clamp((y + H / 2) / H, 0, 1);
+        const ang = t * Math.PI * 1.32;
+        const theta = Math.atan2(z, x);
+        const fl = 0.055 * Math.sin(theta * 11 + t * 16) * Math.sin(Math.PI * t);
+        const R = Math.hypot(x, z);
+        const k = R > 0.001 ? (R + fl) / R : 1;
+        const nx = Math.cos(ang) * x - Math.sin(ang) * z;
+        const nz = Math.sin(ang) * x + Math.cos(ang) * z;
+        pos.setXYZ(i, nx * k, y, nz * k);
+      }
+      geo.computeVertexNormals();
+      g.add(new THREE.Mesh(geo, M.porcelain));
+      return g;
+    };
+
+    const buildKnot = () => {
+      const g = new THREE.Group();
+      const geo = new THREE.TorusKnotGeometry(1.0, 0.32, 220, 36, 2, 3);
+      const mesh = new THREE.Mesh(geo, M.silver);
+      mesh.rotation.x = 0.35;
+      g.add(mesh);
+      return g;
+    };
+
+    const buildCrystal = () => {
+      const g = new THREE.Group();
+      const geo = new THREE.IcosahedronGeometry(1.45, 1);
+      geo.scale(1, 1.14, 1);
+      const mesh = new THREE.Mesh(geo, M.crystal);
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 8), M.edge));
+      g.add(mesh);
+      return g;
+    };
+
+    const buildOrbit = () => {
+      const g = new THREE.Group();
+      const makeRing = (r, tube, mat) => new THREE.Mesh(new THREE.TorusGeometry(r, tube, 18, 120), mat);
+      const outer = makeRing(1.34, 0.085, M.gunmetal);
+      const mid = makeRing(1.06, 0.075, M.silver);
+      const inner = makeRing(0.8, 0.065, M.amber);
+      outer.rotation.x = 0.55;
+      mid.rotation.set(1.2, 0.6, 0);
+      inner.rotation.set(0.2, 0, 0.7);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.38, 40, 40), M.dark);
+      g.add(outer, mid, inner, core);
+      g.userData.tick = (dt) => {
+        outer.rotation.y += dt * 0.35;
+        outer.rotation.z += dt * 0.12;
+        mid.rotation.z += dt * 0.5;
+        mid.rotation.y -= dt * 0.22;
+        inner.rotation.y += dt * 0.8;
+        inner.rotation.x += dt * 0.3;
+      };
+      return g;
+    };
+
+    const builders = { vase: buildVase, knot: buildKnot, crystal: buildCrystal, orbit: buildOrbit };
+    const world = new THREE.Group();
+    threeScene.add(world);
+    const fitGroup = new THREE.Group();
+    world.add(fitGroup);
+    const modelPivot = new THREE.Group();
+    fitGroup.add(modelPivot);
+    const shardsGroup = new THREE.Group();
+    fitGroup.add(shardsGroup);
+
+    const shapes = ['vase', 'knot', 'crystal', 'orbit'];
+    const modelGroups = shapes.map((shape) => {
+      const g = builders[shape]();
+      g.visible = false;
+      const box = new THREE.Box3().setFromObject(g);
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+      g.position.copy(center).multiplyScalar(-1);
+      g.userData.size = size;
+      modelPivot.add(g);
+      return g;
+    });
+
+    const shardMats = [M.silver, M.gunmetal, M.amber, M.dark];
+    const shardGeos = [
+      new THREE.IcosahedronGeometry(0.1, 0),
+      new THREE.OctahedronGeometry(0.12, 0),
+      new THREE.TetrahedronGeometry(0.14, 0),
+      new THREE.BoxGeometry(0.14, 0.14, 0.14)
+    ];
+    const shards = [];
+    for (let i = 0; i < 7; i += 1) {
+      const mesh = new THREE.Mesh(shardGeos[i % shardGeos.length], shardMats[i % shardMats.length]);
+      const data = {
+        mesh,
+        radius: 1.55 + Math.random() * 0.5,
+        angle: (i / 7) * Math.PI * 2 + Math.random() * 0.4,
+        speed: (0.12 + Math.random() * 0.18) * (i % 2 ? 1 : -1),
+        y: (Math.random() - 0.5) * 1.9,
+        bob: 0.5 + Math.random() * 0.7,
+        phase: Math.random() * 6.28,
+        rx: 0.2 + Math.random() * 0.5,
+        ry: 0.2 + Math.random() * 0.5,
+        s: 0.7 + Math.random() * 0.7
+      };
+      mesh.scale.setScalar(data.s);
+      shardsGroup.add(mesh);
+      shards.push(data);
+    }
+
+    const state = {
+      time: 0,
+      shown: 0,
+      target: 0,
+      swapping: false,
+      swap: 0,
+      px: 0,
+      py: 0,
+      tx: 0,
+      ty: 0,
+      cur: { x: 0, y: 0, fit: 0.8, op: 1 }
+    };
+
+    const showModel = (index) => {
+      modelGroups.forEach((g, i) => { g.visible = i === index; });
+      state.shown = index;
+      state.swapping = false;
+      state.swap = 0;
+    };
+    showModel(0);
+
+    const computeTargets = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const mobile = vw < 1024;
+      const visH = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
+      const visW = visH * camera.aspect;
+      const cTop = catalogEl ? catalogEl.getBoundingClientRect().top : vh * 2;
+      const fTop = featuresEl ? featuresEl.getBoundingClientRect().top : vh * 2;
+
+      const dock = mobile ? 0 : 1 - smoothstep(vh * 0.42, vh * 0.95, cTop);
+      const heroX = vw * 0.5;
+      const heroY = vh * (mobile ? 0.31 : 0.46);
+      let dockX = vw * 0.76;
+      let dockW = vw * 0.3;
+      let dockY = vh * 0.5;
+      if (dockAnchor) {
+        const rect = dockAnchor.getBoundingClientRect();
+        dockX = rect.left + rect.width / 2;
+        dockW = rect.width || dockW;
+      }
+
+      const px = lerp(heroX, dockX, dock);
+      const py = lerp(heroY, dockY, dock);
+
+      const size = modelGroups[state.target].userData.size;
+      const heroFit = Math.min(((mobile ? 0.33 : 0.5) * visH) / size.y, ((mobile ? 0.68 : 0.42) * visW) / size.x);
+      const dockFit = Math.min((0.52 * visH) / size.y, ((dockW * 0.86) / vw) * visW / size.x);
+      const fit = lerp(heroFit, mobile ? heroFit : dockFit, dock);
+
+      const wx = (px / vw - 0.5) * visW;
+      const wy = (0.5 - py / vh) * visH;
+
+      let opacity = smoothstep(vh * 0.45, vh * 0.95, fTop);
+      if (mobile) opacity = Math.min(opacity, smoothstep(vh * 0.45, vh * 0.9, cTop));
+      opacity = clamp(opacity, 0, 1);
+
+      return { x: wx, y: wy, fit, opacity };
+    };
+
+    let last = performance.now();
+
+    const update = (dt, snap) => {
+      const y = window.scrollY || 0;
+      const target = computeTargets();
+      const k = snap ? 1 : 1 - Math.exp(-dt * 7);
+
+      state.px += ((reduced ? 0 : state.tx) - state.px) * k;
+      state.py += ((reduced ? 0 : state.ty) - state.py) * k;
+
+      state.cur.x += (target.x - state.cur.x) * k;
+      state.cur.y += (target.y - state.cur.y) * k;
+      state.cur.fit += (target.fit - state.cur.fit) * k;
+      state.cur.op += (target.opacity - state.cur.op) * k;
+
+      if (!reduced) state.time += dt;
+
+      if (state.swapping) {
+        if (snap) {
+          showModel(state.target);
+        } else {
+          state.swap += dt * 4.2;
+          if (state.swap >= 0.5 && state.shown !== state.target) {
+            modelGroups[state.shown].visible = false;
+            modelGroups[state.target].visible = true;
+            state.shown = state.target;
+          }
+          if (state.swap >= 1) {
+            state.swap = 0;
+            state.swapping = false;
+          }
+        }
+      }
+
+      const swapScale = state.swapping ? 1 - 0.42 * Math.sin(Math.PI * clamp(state.swap, 0, 1)) : 1;
+
+      world.position.set(state.cur.x, state.cur.y, 0);
+      fitGroup.scale.setScalar(Math.max(state.cur.fit, 0.001));
+      modelPivot.scale.setScalar(swapScale);
+
+      const rotTargetY = -0.35 - (reduced ? 0 : (state.time * 0.05 + y * 0.0016)) + state.px * 0.35;
+      const rotTargetX = state.py * 0.18 + (reduced ? 0 : Math.sin(state.time * 0.45) * 0.035);
+      const rotTargetZ = state.px * -0.04;
+      const rk = snap ? 1 : 1 - Math.exp(-dt * 6);
+      world.rotation.y += (rotTargetY - world.rotation.y) * rk;
+      world.rotation.x += (rotTargetX - world.rotation.x) * rk;
+      world.rotation.z += (rotTargetZ - world.rotation.z) * rk;
+
+      for (let i = 0; i < shards.length; i += 1) {
+        const s = shards[i];
+        const a = s.angle + state.time * s.speed;
+        s.mesh.position.set(Math.cos(a) * s.radius, s.y + Math.sin(state.time * s.bob + s.phase) * 0.22, Math.sin(a) * s.radius);
+        s.mesh.rotation.x = state.time * s.rx + s.phase;
+        s.mesh.rotation.y = state.time * s.ry;
+      }
+
+      const active = modelGroups[state.shown];
+      if (active && active.visible && active.userData.tick && !reduced) active.userData.tick(dt);
+
+      canvas.style.opacity = state.cur.op.toFixed(3);
+      renderer.render(threeScene, camera);
+    };
+
+    const loop = (now) => {
+      const dt = clamp((now - last) / 1000, 0.001, 0.05);
+      last = now;
+      update(dt, false);
+      requestAnimationFrame(loop);
+    };
+
+    const resizeGL = () => {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      update(0.016, true);
+    };
+
+    window.addEventListener('resize', resizeGL);
+    window.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      state.tx = (event.clientX / window.innerWidth - 0.5) * 2;
+      state.ty = (event.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => {
+      state.tx = 0;
+      state.ty = 0;
+    });
+
+    update(0.016, true);
+    if (!reduced) requestAnimationFrame(loop);
+
+    return {
+      select(index) {
+        state.target = index;
+        if (reduced || document.hidden) {
+          showModel(index);
+          update(0.016, true);
+        } else {
+          state.swapping = true;
+          state.swap = 0;
+        }
+      },
+      snap() {
+        update(0.016, true);
+      }
+    };
+  }
+
+  const MODELS_INFO = [
+    { name: 'Спираль', polys: '48 200', formats: 'STL · 3MF', desc: 'Витая ваза под сухоцветы. Стены от 1,4 мм, печатается без поддержек на FDM-принтере.' },
+    { name: 'Узел', polys: '31 400', formats: 'STL · OBJ', desc: 'Абстрактная скульптура для интерьера и рендера. Гладкая поверхность, минимум поддержек.' },
+    { name: 'Кристалл', polys: '12 800', formats: 'STL · 3MF', desc: 'Гранёный многогранник под свечу или LED-подсветку. Быстрая печать — около двух часов.' },
+    { name: 'Орбита', polys: '22 600', formats: 'STL · OBJ · 3MF', desc: 'Настольный гироскоп из трёх колец и сферы. Собирается без клея после печати.' }
+  ];
+
+  function fillModelUI(index) {
+    const model = MODELS_INFO[index];
+    if (!model) return;
+    const modelDesc = $id('modelDesc');
+    const modelPolys = $id('modelPolys');
+    const modelFormats = $id('modelFormats');
+    const modelPrice = $id('modelPrice');
+    const heroModelIdx = $id('heroModelIdx');
+    const heroModelName = $id('heroModelName');
+    const heroModelMeta = $id('heroModelMeta');
+    if (modelDesc) modelDesc.textContent = model.desc;
+    if (modelPolys) modelPolys.textContent = model.polys;
+    if (modelFormats) modelFormats.textContent = model.formats;
+    if (heroModelIdx) heroModelIdx.textContent = String(index + 1).padStart(2, '0');
+    if (heroModelName) heroModelName.textContent = model.name;
+    if (heroModelMeta) heroModelMeta.textContent = model.polys + ' полигонов · ' + model.formats;
+  }
+
+  gl = initGL();
+  if (!gl) doc.classList.add('no-gl');
+  fillModelUI(0);
+  if (gl) gl.select(0);
+
+  Array.from(document.querySelectorAll('.model-item')).forEach((btn, index) => {
+    btn.addEventListener('click', () => {
+      Array.from(document.querySelectorAll('.model-item')).forEach((other) => {
+        const on = other === btn;
+        other.classList.toggle('active', on);
+        other.setAttribute('aria-pressed', String(on));
+      });
+      fillModelUI(index);
+      if (gl) gl.select(index);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    if (gl && (document.hidden || reduced)) gl.snap();
+  }, { passive: true });
+
   /* чат с администратором: заявка на модель уходит в Max */
 
   const MAX_URL = 'https://web.max.ru/72623204';
